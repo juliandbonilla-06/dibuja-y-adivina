@@ -1,0 +1,15 @@
+{
+  "name": "dibuja-y-adivina",
+  "version": "1.0.0",
+  "description": "Uno dibuja en su teléfono, el dibujo sale en la pantalla grande y los demás adivinan",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node servidor.js --abrir",
+    "test": "node --test"
+  }
+}

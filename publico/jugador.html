@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="es-419">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#04211a">
+<title>Dibuja y adivina</title>
+<link rel="icon" href="/icono.svg">
+<link rel="preload" href="/fuentes/besley.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/base.css">
+<link rel="stylesheet" href="/jugador.css">
+</head>
+<body>
+<main id="entrada" class="entrada" hidden>
+  <img src="/icono.svg" alt="" class="insignia">
+  <h1>Dibuja y adivina</h1>
+  <p>Uno dibuja en su teléfono y los demás adivinan qué es.</p>
+  <form id="formulario">
+    <label for="nombre">¿Cómo te llamas?</label>
+    <input id="nombre" name="nombre" maxlength="18" autocomplete="name" autocapitalize="words" enterkeyhint="go" required>
+    <button class="boton principal grande">Entrar a jugar</button>
+    <p id="error" class="error" role="alert"></p>
+  </form>
+</main>
+
+<main id="mesa" class="mesa" hidden>
+  <header class="cabeza">
+    <strong id="yo"></strong><span id="mis-puntos"></span>
+    <div id="reloj" role="timer" aria-label="Tiempo que queda"></div>
+  </header>
+
+  <section id="v-sala" class="centro">
+    <h2>¡Ya estás dentro!</h2>
+    <p id="sala-gente"></p>
+    <p class="espera">El host está por empezar. Mira la pantalla grande.</p>
+  </section>
+
+  <section id="v-elegir" class="centro">
+    <h2>Te toca dibujar</h2>
+    <p>Elige una palabra. Nadie más la ve.</p>
+    <div id="opciones" class="opciones-palabra"></div>
+  </section>
+
+  <section id="v-espera" class="centro">
+    <h2 id="espera-titulo"></h2>
+    <p>En un momento empieza el dibujo.</p>
+  </section>
+
+  <section id="v-dibujar" class="dibujar">
+    <p class="secreta">Dibuja: <strong id="secreta"></strong></p>
+    <canvas id="lienzo" class="lienzo" aria-label="Tu dibujo"></canvas>
+    <div class="herramientas">
+      <div id="colores" class="colores" role="radiogroup" aria-label="Color"></div>
+      <div id="grosores" class="grosores" role="radiogroup" aria-label="Grosor"></div>
+      <div class="acciones">
+        <button id="deshacer" class="boton" type="button">Deshacer</button>
+        <button id="borrar" class="boton" type="button">Borrar todo</button>
+      </div>
+    </div>
+    <p class="ayuda">No escribas letras ni números: ¡eso es trampa!</p>
+  </section>
+
+  <section id="v-adivinar" class="adivinar">
+    <p id="quien-dibuja" class="quien-dibuja"></p>
+    <canvas id="mirar" class="lienzo" aria-label="El dibujo en vivo"></canvas>
+    <p id="pista" class="pista" aria-label="Pista"></p>
+    <form id="intento" class="intento" autocomplete="off">
+      <label for="texto" class="solo-lector">¿Qué es?</label>
+      <input id="texto" maxlength="40" placeholder="¿Qué es?" enterkeyhint="send" autocapitalize="off" autocorrect="off" spellcheck="false">
+      <button class="boton principal">Enviar</button>
+    </form>
+    <p id="respuesta" class="respuesta" role="status"></p>
+    <ul id="mensajes" class="mensajes"></ul>
+  </section>
+
+  <section id="v-revelar" class="centro">
+    <p>La palabra era</p>
+    <h2 id="palabra" class="palabra"></h2>
+    <p id="revelar-texto" class="grande-texto"></p>
+  </section>
+
+  <section id="v-final" class="centro">
+    <h2 id="final-titulo"></h2>
+    <ol id="posiciones" class="posiciones"></ol>
+    <p class="espera">El host puede empezar otra partida.</p>
+  </section>
+</main>
+
+<p id="aviso" class="corte" role="alert" hidden></p>
+<p id="corte" class="corte" role="status" hidden>Se perdió la conexión. Reintentando…</p>
+<script type="module" src="/jugador.js"></script>
+</body>
+</html>

@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="es-419">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dibuja y adivina: host</title>
+<link rel="icon" href="/icono.svg">
+<link rel="preload" href="/fuentes/besley.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/base.css">
+<link rel="stylesheet" href="/host.css">
+</head>
+<body>
+<header class="cabeza">
+  <h1><img src="/icono.svg" alt="" class="logo">Dibuja y adivina</h1>
+  <p id="ronda"></p>
+  <nav class="ajustes" aria-label="Ajustes">
+    <button class="llave" id="sonido" aria-pressed="true">Sonido</button>
+    <button class="llave suelta" id="pantalla">Pantalla completa</button>
+    <button class="llave suelta" id="reiniciar">Reiniciar todo</button>
+  </nav>
+</header>
+
+<main id="sala" class="sala" hidden>
+  <section class="invita" aria-labelledby="t-invita">
+    <h2 id="t-invita">Entra a jugar</h2>
+    <img id="qr" alt="Código QR para entrar al juego">
+    <p class="direccion" id="direccion"></p>
+    <div class="redes" id="redes" role="group" aria-label="Red por la que entran"></div>
+    <button class="copiar" id="copiar" type="button">Copiar enlace para el chat</button>
+    <p class="ayuda" id="ayuda-red"></p>
+  </section>
+
+  <section class="mesa" aria-labelledby="t-gente">
+    <div class="muestra" aria-hidden="true"><span>🎄</span><span>⛄</span><span>🎁</span></div>
+    <h2 id="t-gente"></h2>
+    <ul id="gente" class="gente"></ul>
+  </section>
+
+  <section class="reglas" aria-labelledby="t-reglas">
+    <h2 id="t-reglas">Cómo se juega</h2>
+    <ol class="pasos">
+      <li>En cada turno, una persona elige una palabra y la dibuja en su teléfono.</li>
+      <li>El dibujo sale aquí en vivo. Los demás escriben qué creen que es.</li>
+      <li>Quien adivina más rápido gana más puntos. Quien dibuja gana por cada acierto.</li>
+    </ol>
+    <div class="campo"><span id="l-vueltas">Vueltas</span><div class="opciones" role="radiogroup" aria-labelledby="l-vueltas" id="vueltas"></div></div>
+    <div class="campo"><span id="l-tiempo">Tiempo</span><div class="opciones" role="radiogroup" aria-labelledby="l-tiempo" id="tiempo"></div></div>
+    <div class="campo"><span id="l-mazo">Palabras</span><div class="opciones" role="radiogroup" aria-labelledby="l-mazo" id="mazo"></div></div>
+    <p class="ayuda-vueltas" id="ayuda-vueltas"></p>
+    <button id="empezar" class="boton principal grande">Empezar la partida</button>
+  </section>
+</main>
+
+<main id="juego" class="juego" hidden>
+  <section class="tablero">
+    <p id="quien" class="quien" role="status"></p>
+    <div class="marco">
+      <canvas id="hoja" aria-label="Dibujo en vivo"></canvas>
+      <div id="velo" class="velo" hidden></div>
+    </div>
+    <p id="pista" class="pista" aria-label="Pista"></p>
+  </section>
+  <aside class="lado">
+    <div id="reloj" role="timer" aria-label="Tiempo que queda"></div>
+    <section class="charla" aria-labelledby="t-charla">
+      <h2 id="t-charla">Lo que dicen</h2>
+      <ul id="mensajes" aria-live="polite"></ul>
+    </section>
+    <section class="tabla" aria-labelledby="t-tabla">
+      <h2 id="t-tabla">Puntos</h2>
+      <ol id="tabla"></ol>
+    </section>
+  </aside>
+  <footer class="pie">
+    <button id="saltar" class="boton">Saltar este turno</button>
+    <button id="terminar" class="boton">Terminar la partida</button>
+    <p id="pie-ayuda"></p>
+  </footer>
+</main>
+
+<main id="final" class="final" hidden>
+  <h2 id="t-final">¡Terminó la partida!</h2>
+  <div id="podio" class="rayos"></div>
+  <ol id="resto" class="resto" start="4"></ol>
+  <footer class="pie">
+    <button id="nueva" class="boton principal grande">Nueva partida</button>
+  </footer>
+</main>
+
+<dialog id="dialogo"><form method="dialog" id="dialogo-cuerpo"></form></dialog>
+<p id="banda" class="corte" role="alert" hidden></p>
+<p id="corte" class="corte" role="status" hidden>Se perdió la conexión con el juego. Reintentando…</p>
+<script type="module" src="/host.js"></script>
+</body>
+</html>

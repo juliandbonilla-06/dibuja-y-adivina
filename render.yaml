@@ -1,0 +1,13 @@
+# Despliegue en Render: New > Blueprint y elige este repositorio.
+# Render pide DIBUJO_CLAVE_HOST al crearlo: es la clave para abrir /host.
+services:
+  - type: web
+    name: dibuja-y-adivina
+    runtime: node
+    plan: free
+    buildCommand: "true"
+    startCommand: node servidor.js
+    healthCheckPath: /
+    envVars:
+      - key: DIBUJO_CLAVE_HOST
+        sync: false

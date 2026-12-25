@@ -1,0 +1,116 @@
+html { font-size: clamp(12px, min(1.17vw, 2.15vh), 28px); }
+body { display: grid; grid-template-rows: auto minmax(0, 1fr); height: 100dvh; overflow: hidden; }
+main { min-height: 0; }
+
+.cabeza { position: relative; z-index: 5; display: flex; align-items: center; gap: 1.2rem; height: 3.5rem; padding: 0 1.6rem; background: var(--hondo); box-shadow: inset 0 -2px 0 var(--laton-hondo), inset 0 -3px 0 var(--laton); }
+.cabeza h1 { display: flex; align-items: center; gap: .7rem; font-size: 1.45rem; font-weight: 850; }
+.logo { width: 2.3rem; height: 2.3rem; }
+.cabeza p { color: var(--tenue); font-weight: 650; }
+.ajustes { display: flex; gap: .2rem; margin-left: auto; }
+.llave { min-height: 2.4rem; padding: 0 .8rem; border-radius: .4rem; color: var(--tenue); font-size: .95rem; font-weight: 600; }
+.llave:hover { background: var(--alto); color: var(--marfil); }
+.llave::before { content: ''; display: inline-block; width: .6rem; height: .6rem; margin-right: .45rem; border: 2px solid currentColor; border-radius: 50%; }
+.llave[aria-pressed='true'] { color: var(--marfil); }
+.llave[aria-pressed='true']::before { background: #ffd98a; border-color: #ffd98a; box-shadow: 0 0 .5rem #ffb03b; }
+.llave.suelta::before { content: none; }
+
+/* Sala */
+.sala { display: grid; grid-template-columns: 20rem minmax(0, 1fr) 28rem; gap: 2rem; padding: 2rem 1.6rem 1.6rem; }
+.sala h2 { font-size: 1.5rem; }
+.invita { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; align-content: space-between; gap: .7rem; min-height: 0; padding: 1.2rem 1.1rem; border-radius: .9rem; background: var(--papel); box-shadow: 0 .4rem 0 var(--papel-hondo), 0 1.2rem 2rem rgb(0 14 9 / .4); color: var(--tinta); text-align: center; }
+.invita > * { max-width: 100%; }
+.invita h2 { font-size: 1.7rem; font-weight: 850; }
+.invita img { width: min(100%, 32vh); aspect-ratio: 1; min-height: 0; padding: .7rem; border-radius: .5rem; background: #fff; }
+.direccion { font: 850 1.25rem/1.2 var(--numeros); font-variant-numeric: lining-nums; overflow-wrap: anywhere; }
+.redes { display: grid; grid-template-columns: minmax(0, 1fr); gap: .4rem; width: 100%; }
+.redes button { display: flex; align-items: center; justify-content: space-between; gap: .5rem; min-height: 2.2rem; padding: 0 .65rem; border-radius: .4rem; box-shadow: inset 0 0 0 1.5px var(--papel-hondo); font-size: .78rem; font-weight: 650; line-height: 1.15; text-align: left; }
+.redes button strong { font-size: .98rem; font-weight: 800; font-variant-numeric: lining-nums; overflow-wrap: anywhere; }
+.redes button[aria-pressed='true'] { background: var(--tinta); box-shadow: none; color: var(--marfil); }
+.copiar { padding: .15rem 0; font-weight: 700; text-decoration: underline; text-underline-offset: .2em; }
+.ayuda { font-size: .98rem; line-height: 1.35; text-wrap: balance; }
+
+.mesa { display: grid; grid-template-rows: minmax(0, 1fr) auto auto; gap: .7rem; min-width: 0; min-height: 0; }
+.muestra { display: flex; align-items: center; justify-content: center; gap: 1.5rem; min-width: 0; min-height: 0; overflow: hidden; font-size: min(7rem, 14vh, 5.5vw); line-height: 1.3; }
+.muestra span { filter: drop-shadow(0 .6rem .8rem rgb(0 10 6 / .5)); animation: flota 4s ease-in-out infinite; }
+.muestra span:nth-child(2) { animation-delay: -1.3s; }
+.muestra span:nth-child(3) { animation-delay: -2.6s; }
+@keyframes flota { 50% { transform: translateY(-.8rem) rotate(4deg); } }
+.mesa h2 { text-align: center; }
+.gente { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .4rem .5rem; min-height: 9.7rem; align-content: start; }
+.gente button { display: flex; align-items: center; justify-content: space-between; gap: .4rem; width: 100%; height: 2.1rem; padding: 0 .7rem; border-radius: .4rem; background: linear-gradient(var(--papel), color-mix(in srgb, var(--papel), var(--papel-hondo) 45%)); box-shadow: 0 .16rem 0 var(--papel-hondo); color: var(--tinta); font-weight: 700; white-space: nowrap; }
+.gente span { overflow: hidden; text-overflow: ellipsis; }
+.gente small { flex: none; font-size: .76rem; font-weight: 650; }
+.gente .ausente button { background: none; box-shadow: inset 0 0 0 1.5px var(--borde); color: var(--tenue); }
+.gente .llega { animation: llega .5s cubic-bezier(.2, 1.4, .4, 1); }
+@keyframes llega { from { opacity: 0; transform: translateY(-1.5rem) rotate(-5deg) scale(1.2); } }
+
+.reglas { display: flex; flex-direction: column; gap: .5rem; min-width: 0; min-height: 0; }
+.pasos { display: grid; gap: .45rem; margin-bottom: .8rem; padding-left: 1.4rem; list-style: decimal; color: var(--tenue); line-height: 1.35; }
+.pasos li::marker { color: var(--laton); font-weight: 800; }
+.campo { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr); align-items: center; gap: .5rem; font-weight: 650; }
+.opciones { display: flex; padding: .2rem; border-radius: .6rem; background: var(--hondo); }
+.opciones button { flex: 1 1 auto; min-height: 2.2rem; padding: 0 .4rem; border-radius: .4rem; color: var(--tenue); font-size: .95rem; font-weight: 650; white-space: nowrap; }
+.opciones button:hover { color: var(--marfil); }
+.opciones button[aria-checked='true'] { background: var(--marfil); color: var(--tinta); }
+.ayuda-vueltas { color: var(--tenue); font-size: .95rem; }
+.reglas .grande { margin-top: auto; }
+
+/* Juego */
+.juego { display: grid; grid-template-columns: minmax(0, 1fr) 24rem; grid-template-rows: minmax(0, 1fr) auto; gap: 1rem 1.6rem; padding: 1.2rem 1.6rem 0; }
+.tablero { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: .7rem; min-width: 0; min-height: 0; }
+.quien { font: 800 1.9rem/1.2 var(--numeros); text-align: center; text-wrap: balance; }
+.marco { position: relative; display: grid; place-items: center; min-height: 0; container-type: size; }
+#hoja { width: min(100cqw, 100cqh * 4 / 3); aspect-ratio: 4 / 3; border-radius: .6rem; background: #fff; box-shadow: 0 0 0 .45rem var(--laton), 0 0 0 .6rem var(--laton-hondo), 0 1.4rem 2.6rem rgb(0 14 9 / .55); }
+.velo { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 1rem; padding: 2rem; text-align: center; color: var(--tinta); }
+.velo .tarjeta { display: grid; justify-items: center; gap: .6rem; max-width: 40rem; padding: 2rem 3rem; border-radius: 1rem; background: var(--papel); box-shadow: 0 .5rem 0 var(--papel-hondo), 0 1.5rem 3rem rgb(0 14 9 / .45); animation: aparece .45s cubic-bezier(.2, 1.4, .4, 1); }
+.velo p { font-size: 1.3rem; font-weight: 700; }
+.velo strong { font: 900 3.6rem/1.05 var(--numeros); text-transform: uppercase; }
+.velo ul { display: flex; flex-wrap: wrap; justify-content: center; gap: .4rem; }
+.velo li { padding: .25rem .8rem; border-radius: 2rem; background: var(--tinta); color: var(--marfil); font-weight: 650; }
+.velo li b { color: #ffd98a; }
+@keyframes aparece { from { opacity: 0; transform: scale(.7) rotate(-3deg); } }
+.pista { min-height: 1.3em; font: 850 2.6rem/1.1 var(--numeros); letter-spacing: .35em; text-align: center; text-transform: uppercase; white-space: pre-wrap; }
+
+.lado { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: 1rem; min-height: 0; }
+#reloj { --d: 9rem; justify-self: center; }
+.charla, .tabla { display: flex; flex-direction: column; min-height: 0; padding: .9rem 1.1rem; border-radius: .9rem; background: var(--papel); box-shadow: 0 .4rem 0 var(--papel-hondo); color: var(--tinta); }
+.charla h2, .tabla h2 { margin-bottom: .4rem; font-size: 1.2rem; font-weight: 850; }
+#mensajes { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; gap: .25rem; min-height: 0; overflow: hidden; }
+#mensajes li { overflow-wrap: anywhere; animation: entra .3s var(--sale); }
+#mensajes b { font-weight: 800; }
+#mensajes .acierto { padding: .2rem .5rem; border-radius: .4rem; background: #cdeedb; color: #0d5a37; font-weight: 750; }
+@keyframes entra { from { opacity: 0; transform: translateY(.6rem); } }
+.tabla ol { display: grid; gap: .1rem; max-height: 13rem; overflow-y: auto; }
+.tabla li { display: grid; grid-template-columns: 1.6rem minmax(0, 1fr) auto; align-items: center; gap: .4rem; padding: .15rem .3rem; border-radius: .35rem; font-weight: 650; }
+.tabla li span:nth-child(2) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tabla li b { font: 850 1.05rem var(--numeros); font-variant-numeric: lining-nums; }
+.tabla .acerto { background: #cdeedb; }
+.tabla .dibuja { background: #fbe3b3; }
+.tabla .ausente { color: #6f6a55; }
+.tabla small { color: var(--tenue); }
+
+.pie { display: flex; align-items: center; gap: 1rem; }
+.pie p { color: var(--tenue); }
+.juego .pie { grid-column: 1 / -1; margin: 0 -1.6rem; padding: .8rem 1.6rem 1rem; background: var(--hondo); }
+
+/* Final */
+.final { display: grid; grid-template-rows: auto minmax(0, 1fr) auto auto; gap: 1rem; padding: 2.4rem 1.6rem 1.2rem; overflow: hidden; }
+.final > :not(#podio) { position: relative; z-index: 1; }
+.final h2 { font-size: 2.7rem; font-weight: 900; text-align: center; }
+#podio { position: relative; z-index: 0; display: grid; align-items: end; width: min(100%, 60rem); margin: 0 auto; }
+#podio .podio-bloque { --a: 21vh; }
+#podio .puesto-1 .podio-bloque { --a: 31vh; }
+#podio .puesto-3 .podio-bloque { --a: 14vh; }
+.resto { display: flex; flex-wrap: wrap; justify-content: center; gap: .35rem .5rem; max-height: 5.4rem; overflow-y: auto; }
+.resto li { padding: .25rem .8rem; border-radius: 2rem; background: var(--alto); font-weight: 600; font-variant-numeric: lining-nums; }
+.resto b { color: #ffd98a; }
+.final .pie { justify-content: center; }
+
+/* Diálogo */
+dialog { width: min(34rem, calc(100vw - 2rem)); margin: auto; padding: 1.8rem; border: 0; border-radius: .9rem; background: var(--papel); box-shadow: 0 .5rem 0 var(--papel-hondo), 0 2rem 5rem rgb(0 10 6 / .6); color: var(--tinta); }
+dialog::backdrop { background: rgb(2 20 14 / .72); }
+#dialogo-cuerpo { display: grid; gap: .9rem; }
+#dialogo-cuerpo h2 { font-size: 1.7rem; font-weight: 850; }
+.dialogo-botones { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .6rem; margin-top: .5rem; }
+.dialogo-botones .boton:not(.principal, .peligro) { background: #ead7ab; }
+.dialogo-botones .peligro { color: #fff; }
