@@ -14,6 +14,9 @@ export const PISTA_CADA = 30_000;
 export const PAUSAS = { elegir: 15_000, revelar: 7_000 };
 export const OPCIONES = 3;
 const TOPE_JUGADORES = 20;
+// Palabras de la familia: cada quien escribe las suyas desde el teléfono y nadie más las ve.
+export const TOPE_PROPIAS_POR_PERSONA = 10;
+const TOPE_PROPIAS = 150;
 const TOPE_TRAZOS = 800;
 const TOPE_PUNTOS = 60_000;
 export const COLORES = ['#1d1a16', '#c8202a', '#2f62b5', '#1f8a5b', '#e08a1e', '#7a3fb0', '#8a5a2b', '#ffffff'];
@@ -45,7 +48,7 @@ export class Mesa {
     Object.assign(this, {
       estado: 'sala', vueltas: 2, tiempo: 0, mazo: 'mezcla', orden: [], turno: -1, lamina: 0,
       dibujante: null, opciones: [], palabra: null, pistas: [], hasta: null, duracion: 0, empezo: 0,
-      aciertos: new Map(), mensajes: [], trazos: [], usadas: new Set(), jugadores: new Map(),
+      aciertos: new Map(), mensajes: [], trazos: [], usadas: new Set(), jugadores: new Map(), propias: [], galeria: [],
     });
   }
 
@@ -88,10 +91,47 @@ export class Mesa {
 
   quitar(id) {
     exigir(this.jugadores.delete(id), 'Esa persona ya no está.');
+    this.propias = this.propias.filter((p) => p.autor !== id);
     this.aciertos.delete(id);
     if (this.dibujante === id && ['elegir', 'dibujar'].includes(this.estado)) return this.revelar();
     if (this.estado === 'dibujar') this.revisarFin();
     this.cambio();
+  }
+
+  // -- Palabras de la familia --------------------------------------------
+
+  agregarPalabra(jugador, textoCrudo) {
+    const texto = limpiar(textoCrudo, 30).toLocaleLowerCase('es');
+    exigir(comparable(texto).length >= 2, 'Escribe una palabra de 2 letras en adelante.');
+    exigir(this.propias.filter((p) => p.autor === jugador.id).length < TOPE_PROPIAS_POR_PERSONA, `Puedes agregar hasta ${TOPE_PROPIAS_POR_PERSONA} palabras.`);
+    exigir(this.propias.length < TOPE_PROPIAS, 'Ya hay suficientes palabras de la familia.');
+    exigir(!this.propias.some((p) => comparable(p.texto) === comparable(texto)), 'Esa palabra ya está en la lista.');
+    this.propias.push({ texto, autor: jugador.id });
+    this.cambio();
+  }
+
+  quitarPalabra(jugador, texto) {
+    const antes = this.propias.length;
+    this.propias = this.propias.filter((p) => !(p.autor === jugador.id && p.texto === texto));
+    exigir(this.propias.length < antes, 'Esa palabra ya no está.');
+    this.cambio();
+  }
+
+  borrarPropias() {
+    this.propias = [];
+    this.cambio();
+  }
+
+  // Tres opciones: si hay palabras de la familia sin usar, una de ellas es de la familia.
+  // Se prefieren las que no escribió quien dibuja.
+  sacarOpciones() {
+    const libres = MAZOS[this.mazo].palabras.filter((p) => !this.usadas.has(p));
+    const fuente = libres.length >= OPCIONES ? libres : MAZOS[this.mazo].palabras;
+    const propias = this.propias.filter((p) => !this.usadas.has(p.texto));
+    const ajenas = propias.filter((p) => p.autor !== this.dibujante);
+    const familia = barajar(ajenas.length ? ajenas : propias).slice(0, 1).map((p) => p.texto);
+    const resto = barajar(fuente.filter((p) => !familia.includes(p))).slice(0, OPCIONES - familia.length);
+    return barajar([...familia, ...resto]);
   }
 
   // -- Partida -----------------------------------------------------------
@@ -110,6 +150,7 @@ export class Mesa {
     const ronda = barajar([...this.jugadores.keys()]);
     this.orden = Array.from({ length: this.vueltas }, () => ronda).flat();
     this.turno = -1;
+    this.galeria = [];
     this.siguiente();
   }
 
@@ -117,10 +158,9 @@ export class Mesa {
     this.parar();
     do this.turno += 1; while (this.turno < this.orden.length && !this.jugadores.has(this.orden[this.turno]));
     if (this.turno >= this.orden.length) return this.terminar();
-    const libres = MAZOS[this.mazo].palabras.filter((p) => !this.usadas.has(p));
-    const fuente = libres.length >= OPCIONES ? libres : MAZOS[this.mazo].palabras;
+    this.dibujante = this.orden[this.turno];
     Object.assign(this, {
-      estado: 'elegir', dibujante: this.orden[this.turno], opciones: barajar(fuente).slice(0, OPCIONES), palabra: null,
+      estado: 'elegir', opciones: this.sacarOpciones(), palabra: null,
       pistas: [], aciertos: new Map(), mensajes: [], hasta: Date.now() + this.pausas.elegir, duracion: this.pausas.elegir,
     });
     this.nuevaLamina();
@@ -159,6 +199,18 @@ export class Mesa {
   // -- Dibujo ------------------------------------------------------------
 
   dibujo() { return { lamina: this.lamina, trazos: this.trazos }; }
+
+  // El balde rellena desde un punto con un color, como un trazo más de la lista.
+  rellenar(jugador, { id, color, x, y }) {
+    exigir(this.estado === 'dibujar' && jugador.id === this.dibujante, 'Ahora no te toca dibujar.');
+    exigir(typeof id === 'string' && /^[\w-]{1,24}$/.test(id), 'El trazo no se entiende.');
+    exigir(COLORES.includes(color), 'Ese color no está.');
+    exigir([x, y].every((n) => Number.isInteger(n) && n >= 0 && n <= 1000), 'El relleno se sale de la hoja.');
+    exigir(this.trazos.length < TOPE_TRAZOS, 'La hoja ya está llena: borra algo.');
+    const relleno = { id, color, grosor: 0, relleno: true, puntos: [x, y] };
+    this.trazos.push(relleno);
+    this.alDibujo('trazo', { lamina: this.lamina, ...relleno });
+  }
 
   trazar(jugador, { id, color, grosor, puntos }) {
     exigir(this.estado === 'dibujar' && jugador.id === this.dibujante, 'Ahora no te toca dibujar.');
@@ -233,6 +285,10 @@ export class Mesa {
 
   revelar() {
     this.parar();
+    // Cada dibujo terminado queda en la galería del final.
+    if (this.trazos.length && this.palabra) {
+      this.galeria.push({ palabra: this.palabra, autor: this.jugadores.get(this.dibujante)?.nombre ?? '', aciertos: this.aciertos.size, trazos: this.trazos });
+    }
     this.estado = 'revelar';
     this.palabra ??= this.opciones[0];
     this.hasta = Date.now() + this.pausas.revelar;
@@ -248,6 +304,9 @@ export class Mesa {
   }
 
   terminar() {
+    if (this.estado === 'dibujar' && this.trazos.length) {
+      this.galeria.push({ palabra: this.palabra, autor: this.jugadores.get(this.dibujante)?.nombre ?? '', aciertos: this.aciertos.size, trazos: this.trazos });
+    }
     this.parar();
     Object.assign(this, { estado: 'final', dibujante: null, palabra: null, hasta: null });
     this.cambio();
@@ -256,7 +315,7 @@ export class Mesa {
   nuevaPartida() {
     this.parar();
     for (const j of this.jugadores.values()) j.puntos = 0;
-    Object.assign(this, { estado: 'sala', orden: [], turno: -1, dibujante: null, palabra: null, hasta: null, mensajes: [], aciertos: new Map() });
+    Object.assign(this, { estado: 'sala', orden: [], turno: -1, galeria: [], usadas: new Set(), dibujante: null, palabra: null, hasta: null, mensajes: [], aciertos: new Map() });
     this.nuevaLamina();
     this.cambio();
   }
@@ -293,6 +352,7 @@ export class Mesa {
       pista: this.pista(), palabra: this.estado === 'revelar' ? this.palabra : null,
       quedan: this.hasta ? Math.max(0, this.hasta - Date.now()) : null, duracion: this.duracion,
       mensajes: this.mensajes, posiciones: this.posiciones(),
+      propias: this.propias.length, dibujos: this.galeria.length,
     };
   }
 
@@ -306,6 +366,7 @@ export class Mesa {
       yo: { id: j.id, nombre: j.nombre, puntos: j.puntos },
       dibujo: dibuja, opciones: dibuja && this.estado === 'elegir' ? this.opciones : null, colores: COLORES, grosores: GROSORES,
       palabra: sabe ? this.palabra : null, acerte: this.aciertos.get(j.id) ?? null,
+      misPalabras: this.propias.filter((p) => p.autor === j.id).map((p) => p.texto), topePropias: TOPE_PROPIAS_POR_PERSONA,
     };
   }
 }

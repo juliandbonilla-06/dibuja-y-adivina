@@ -47,6 +47,7 @@
     <div class="campo"><span id="l-tiempo">Tiempo</span><div class="opciones" role="radiogroup" aria-labelledby="l-tiempo" id="tiempo"></div></div>
     <div class="campo"><span id="l-mazo">Palabras</span><div class="opciones" role="radiogroup" aria-labelledby="l-mazo" id="mazo"></div></div>
     <p class="ayuda-vueltas" id="ayuda-vueltas"></p>
+    <div class="familia"><p id="familia"></p><button id="borrar-palabras" class="copiar" type="button" hidden>Borrarlas</button></div>
     <button id="empezar" class="boton principal grande">Empezar la partida</button>
   </section>
 </main>
@@ -83,7 +84,21 @@
   <div id="podio" class="rayos"></div>
   <ol id="resto" class="resto" start="4"></ol>
   <footer class="pie">
-    <button id="nueva" class="boton principal grande">Nueva partida</button>
+    <button id="ver-galeria" class="boton principal grande">Ver la galería</button>
+    <button id="nueva" class="boton grande">Nueva partida</button>
+  </footer>
+</main>
+
+<main id="galeria" class="galeria" hidden>
+  <h2 id="t-galeria">La galería de la noche</h2>
+  <div class="marco"><canvas id="cuadro" aria-label="Dibujo de la galería"></canvas></div>
+  <p id="placa" class="placa" aria-live="polite"></p>
+  <footer class="pie">
+    <button id="anterior" class="boton">Anterior</button>
+    <button id="pausa" class="boton" aria-pressed="false">Pausar</button>
+    <button id="proximo" class="boton">Siguiente</button>
+    <button id="cerrar-galeria" class="boton principal">Volver al podio</button>
+    <p id="cuenta"></p>
   </footer>
 </main>
 

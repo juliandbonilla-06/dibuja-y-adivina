@@ -46,7 +46,20 @@ input:focus-visible { outline-offset: 2px; }
 .grosores button i { display: block; width: var(--g); height: var(--g); border-radius: 50%; background: var(--marfil); }
 .grosores button[aria-checked='true'] { background: var(--marfil); }
 .grosores button[aria-checked='true'] i { background: var(--tinta); }
-.acciones { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
+.acciones { display: grid; grid-template-columns: repeat(3, 1fr); gap: .5rem; }
+.acciones .boton { padding: 0 .5rem; }
+#balde[aria-pressed='true'] { background: var(--marfil); color: var(--tinta); box-shadow: 0 0 0 3px var(--laton); }
+.dibujar.con-balde .lienzo { cursor: cell; }
+
+.propias { display: grid; gap: .5rem; width: min(24rem, 100%); margin: .4rem 0; padding: 1rem; border-radius: .8rem; background: var(--papel); color: var(--tinta); text-align: left; box-shadow: 0 .3rem 0 var(--papel-hondo); }
+.propias h3 { font-size: 1.15rem; }
+.propias p { color: #4b4a3c !important; font-size: .9rem; }
+.propias .fila { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .4rem; }
+.propias input { height: 2.9rem; box-shadow: inset 0 0 0 1.5px var(--papel-hondo); font-size: 1rem; }
+.propias .boton { min-height: 2.9rem; padding: 0 .9rem; }
+.mis-palabras { display: flex; flex-wrap: wrap; gap: .35rem; }
+.mis-palabras li { display: flex; align-items: center; gap: .3rem; padding: .2rem .3rem .2rem .7rem; border-radius: 2rem; background: var(--tinta); color: var(--marfil); font-weight: 650; }
+.mis-palabras button { width: 1.7rem; height: 1.7rem; border-radius: 50%; color: var(--tenue); font-weight: 800; }
 .dibujar .ayuda { text-align: center; color: var(--tenue); font-size: .9rem; }
 
 .adivinar { flex-direction: column; gap: .7rem; }

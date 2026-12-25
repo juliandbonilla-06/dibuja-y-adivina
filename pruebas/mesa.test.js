@@ -182,3 +182,54 @@ test('sin límite, el turno sigue hasta que adivinen todos y premia el orden', (
   assert.equal(dibuja.puntos, 75);
   mesa.parar();
 });
+
+test('el balde rellena como un trazo más y se puede deshacer', () => {
+  const { mesa, dibujos, dibuja, otros } = empezada();
+  mesa.elegir(dibuja, 0);
+  assert.throws(() => mesa.rellenar(otros[0], { id: 'r1', color: '#c8202a', x: 10, y: 10 }), ErrorDeJuego);
+  assert.throws(() => mesa.rellenar(dibuja, { id: 'r1', color: 'blue', x: 10, y: 10 }), ErrorDeJuego);
+  assert.throws(() => mesa.rellenar(dibuja, { id: 'r1', color: '#c8202a', x: 10.5, y: 10 }), ErrorDeJuego);
+  mesa.rellenar(dibuja, { id: 'r1', color: '#c8202a', x: 10, y: 20 });
+  assert.deepEqual(mesa.trazos.at(-1), { id: 'r1', color: '#c8202a', grosor: 0, relleno: true, puntos: [10, 20] });
+  assert.equal(dibujos.at(-1)[1].relleno, true);
+  mesa.deshacer(dibuja);
+  assert.equal(mesa.trazos.length, 0);
+  mesa.parar();
+});
+
+test('las palabras de la familia son secretas y salen entre las opciones', () => {
+  const { mesa } = nueva();
+  const ana = mesa.entrar('Ana');
+  const beto = mesa.entrar('Beto');
+  conectar(ana, beto);
+  mesa.agregarPalabra(ana, '  La Finca del Tío ');
+  assert.throws(() => mesa.agregarPalabra(beto, 'la finca del tio'), /ya está/);
+  assert.throws(() => mesa.agregarPalabra(beto, 'x'), ErrorDeJuego);
+  assert.deepEqual(mesa.vistaJugador(ana).misPalabras, ['la finca del tío']);
+  assert.deepEqual(mesa.vistaJugador(beto).misPalabras, []);
+  assert.equal(mesa.vistaHost().propias, 1);
+  assert.ok(!JSON.stringify(mesa.vistaHost()).includes('finca'), 'la pantalla grande no muestra las palabras');
+  for (let i = 0; i < 9; i++) mesa.agregarPalabra(ana, `palabra ${i}`);
+  assert.throws(() => mesa.agregarPalabra(ana, 'una más'), /hasta 10/);
+  mesa.quitarPalabra(ana, 'palabra 0');
+  mesa.empezar();
+  assert.equal(mesa.opciones.length, 3);
+  assert.equal(mesa.opciones.filter((p) => mesa.propias.some((q) => q.texto === p)).length, 1);
+  mesa.parar();
+});
+
+test('la galería guarda cada dibujo terminado y se vacía con la partida nueva', () => {
+  const { mesa, dibuja, otros } = empezada();
+  mesa.elegir(dibuja, 0);
+  mesa.trazar(dibuja, { id: 'a', color: '#1d1a16', grosor: 6, puntos: [1, 2, 3, 4] });
+  mesa.adivinar(otros[0], mesa.palabra);
+  mesa.saltar();
+  assert.equal(mesa.galeria.length, 1);
+  assert.deepEqual({ ...mesa.galeria[0], trazos: mesa.galeria[0].trazos.length }, { palabra: mesa.galeria[0].palabra, autor: dibuja.nombre, aciertos: 1, trazos: 1 });
+  mesa.saltar();
+  assert.equal(mesa.galeria.length, 1, 'un turno sin dibujo no entra');
+  assert.equal(mesa.vistaHost().dibujos, 1);
+  mesa.terminar();
+  mesa.nuevaPartida();
+  assert.equal(mesa.galeria.length, 0);
+});

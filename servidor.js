@@ -72,6 +72,9 @@ const mesa = new Mesa({
 const delJugador = {
   elegir: (j, d) => mesa.elegir(j, d.cual),
   trazo: (j, d) => mesa.trazar(j, d),
+  rellenar: (j, d) => mesa.rellenar(j, d),
+  palabra: (j, d) => mesa.agregarPalabra(j, d.texto),
+  'quitar-palabra': (j, d) => mesa.quitarPalabra(j, d.texto),
   deshacer: (j) => mesa.deshacer(j),
   borrar: (j) => mesa.borrar(j),
   adivinar: (j, d) => mesa.adivinar(j, d.texto),
@@ -85,6 +88,7 @@ const delHost = {
   nueva: () => mesa.nuevaPartida(),
   reiniciar: () => mesa.reiniciarTodo(),
   quitar: (d) => mesa.quitar(d.id),
+  'borrar-palabras': () => mesa.borrarPropias(),
 };
 
 const json = (res, codigo, datos) => {
@@ -257,6 +261,7 @@ const servidor = createServer(async (req, res) => {
     if (ruta === '/host' || ruta.startsWith('/host/') || ruta === '/qr.svg') {
       if (!esHost(req)) return await archivo(res, CLAVE_HOST && ruta === '/host' ? 'entrar-host.html' : 'solo-host.html', 403);
       if (ruta === '/host/eventos') return await canalHost(req, res);
+      if (ruta === '/host/galeria') return json(res, 200, mesa.galeria);
       if (ruta === '/qr.svg') return dibujarQR(res, url.searchParams.get('url'));
       return await archivo(res, 'host.html');
     }

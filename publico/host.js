@@ -4,6 +4,7 @@ import { Sonido } from '/sonido.js';
 
 const sonido = new Sonido(localStorage.getItem('dibujo-sonido') !== 'no');
 const hoja = new Lienzo($('#hoja'));
+const cuadro = new Lienzo($('#cuadro'));
 let catalogo = null;
 let e = null;
 let red = null;
@@ -58,6 +59,65 @@ $('#terminar').addEventListener('click', async () => {
   if (await preguntar('¿Terminar la partida?', 'Se muestran los puntos finales y el podio.', 'Terminar')) mandar('terminar');
 });
 $('#nueva').addEventListener('click', () => mandar('nueva'));
+$('#borrar-palabras').addEventListener('click', async () => {
+  if (await preguntar('¿Borrar las palabras de la familia?', 'Se borran todas las que escribieron desde los teléfonos.', 'Borrar', true)) mandar('borrar-palabras');
+});
+
+// -- Galería -----------------------------------------------------------------
+// Pasa sola cada 7 segundos, como un cuadro tras otro en una exposición.
+
+const galeria = { dibujos: [], i: 0, pulso: null, pausada: false, abierta: false };
+
+function mostrarCuadro() {
+  const d = galeria.dibujos[galeria.i];
+  cuadro.poner({ lamina: galeria.i, trazos: d.trazos });
+  $('#cuadro').style.animation = 'none';
+  void $('#cuadro').offsetWidth;
+  $('#cuadro').style.animation = '';
+  $('#placa').replaceChildren(`«${d.palabra}»`, el('small', {}, `por ${d.autor} · ${d.aciertos ? plural(d.aciertos, 'persona adivinó', 'personas adivinaron') : 'nadie adivinó'}`));
+  $('#cuenta').textContent = `${galeria.i + 1} de ${galeria.dibujos.length}`;
+}
+function moverGaleria(paso) {
+  galeria.i = (galeria.i + paso + galeria.dibujos.length) % galeria.dibujos.length;
+  mostrarCuadro();
+}
+function andarGaleria() {
+  clearInterval(galeria.pulso);
+  if (!galeria.pausada) galeria.pulso = setInterval(() => moverGaleria(1), 7000);
+}
+async function abrirGaleria() {
+  const respuesta = await fetch('/host/galeria').catch(() => null);
+  galeria.dibujos = respuesta?.ok ? await respuesta.json() : [];
+  if (!galeria.dibujos.length) return mostrarBanda('No quedó ningún dibujo en esta partida.');
+  galeria.abierta = true;
+  galeria.i = 0;
+  $('#final').hidden = true;
+  $('#galeria').hidden = false;
+  mostrarCuadro();
+  andarGaleria();
+}
+function cerrarGaleria() {
+  galeria.abierta = false;
+  clearInterval(galeria.pulso);
+  $('#galeria').hidden = true;
+  if (e?.estado === 'final') $('#final').hidden = false;
+}
+$('#ver-galeria').addEventListener('click', abrirGaleria);
+$('#cerrar-galeria').addEventListener('click', cerrarGaleria);
+$('#anterior').addEventListener('click', () => { moverGaleria(-1); andarGaleria(); });
+$('#proximo').addEventListener('click', () => { moverGaleria(1); andarGaleria(); });
+$('#pausa').addEventListener('click', () => {
+  galeria.pausada = !galeria.pausada;
+  $('#pausa').setAttribute('aria-pressed', String(galeria.pausada));
+  $('#pausa').textContent = galeria.pausada ? 'Seguir' : 'Pausar';
+  andarGaleria();
+});
+addEventListener('keydown', (ev) => {
+  if (!galeria.abierta) return;
+  if (ev.key === 'ArrowRight') $('#proximo').click();
+  if (ev.key === 'ArrowLeft') $('#anterior').click();
+  if (ev.key === 'Escape') cerrarGaleria();
+});
 
 // -- Opciones de la sala -----------------------------------------------------
 
@@ -150,6 +210,8 @@ function pintarSala() {
   }));
   $('#ayuda-vueltas').textContent = n >= 2 ? `Cada persona dibuja ${plural(e.vueltas, 'vez', 'veces')}: ${plural(n * e.vueltas, 'turno', 'turnos')} en total.` : 'Hacen falta al menos 2 personas.';
   $('#empezar').disabled = n < 2;
+  $('#familia').textContent = e.propias ? `${plural(e.propias, 'palabra de la familia', 'palabras de la familia')} en el sombrero. Se agregan desde los teléfonos.` : 'Desde los teléfonos pueden agregar palabras de la familia.';
+  $('#borrar-palabras').hidden = !e.propias;
 }
 
 // -- Juego -------------------------------------------------------------------
@@ -182,6 +244,8 @@ function pintarJuego(antes) {
   }
   if (!antes || antes.estado !== e.estado || antes.lamina !== e.lamina) {
     reloj.poner(e.quedan, e.duracion);
+    // Sin límite de tiempo no hay reloj que mostrar mientras dibujan.
+    $('#reloj').style.visibility = e.quedan == null ? 'hidden' : '';
     if (e.estado === 'elegir') sonido.turno();
     if (e.estado === 'revelar' && antes) sonido.fin();
   }
@@ -198,6 +262,8 @@ function pintarJuego(antes) {
 function pintarFinal(antes) {
   $('#ronda').textContent = '';
   $('#podio').replaceChildren(podio(e.posiciones));
+  $('#ver-galeria').hidden = !e.dibujos;
+  $('#ver-galeria').textContent = `Ver la galería (${plural(e.dibujos, 'dibujo', 'dibujos')})`;
   $('#resto').replaceChildren(...e.posiciones.filter((p) => p.puesto > 3).map((p) => el('li', {}, `${p.puesto}. ${p.nombre} `, el('b', {}, miles(p.puntos)))));
   if (antes && antes.estado !== 'final') {
     sonido.fanfarria();
@@ -207,7 +273,8 @@ function pintarFinal(antes) {
 
 function pintar(antes) {
   const pantalla = e.estado === 'sala' ? 'sala' : e.estado === 'final' ? 'final' : 'juego';
-  for (const id of ['sala', 'juego', 'final']) $(`#${id}`).hidden = id !== pantalla;
+  if (pantalla !== 'final' && galeria.abierta) cerrarGaleria();
+  for (const id of ['sala', 'juego', 'final']) $(`#${id}`).hidden = id !== pantalla || (id === 'final' && galeria.abierta);
   if (pantalla === 'sala') { $('#ronda').textContent = ''; pintarSala(); }
   if (pantalla === 'juego') pintarJuego(antes);
   if (pantalla === 'final') pintarFinal(antes);

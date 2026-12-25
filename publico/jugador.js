@@ -62,6 +62,7 @@ $('#formulario').addEventListener('submit', async (ev) => {
 // El trazo se pinta aquí al instante y sale al servidor en tandas, una a la vez y en orden.
 
 let color = null;
+let balde = false;
 let grosor = null;
 let trazo = null;
 let serie = 0;
@@ -95,9 +96,16 @@ const hoja = $('#lienzo');
 hoja.addEventListener('pointerdown', (ev) => {
   if (e?.estado !== 'dibujar' || !e.dibujo) return;
   ev.preventDefault();
-  hoja.setPointerCapture(ev.pointerId);
   enviarPendiente();
   const [x, y] = mio.punto(ev);
+  if (balde) {
+    trazo = null;
+    const relleno = { id: `r${Date.now().toString(36)}${(serie += 1)}`, color, x, y };
+    mio.sumar({ lamina: mio.lamina, id: relleno.id, color, grosor: 0, relleno: true, puntos: [x, y] });
+    cola = cola.then(() => mandar('rellenar', relleno));
+    return;
+  }
+  hoja.setPointerCapture(ev.pointerId);
   trazo = { id: `t${Date.now().toString(36)}${(serie += 1)}`, color, grosor };
   pendiente = [x, y];
   mio.sumar({ lamina: mio.lamina, ...trazo, puntos: [x, y] });
@@ -118,6 +126,15 @@ for (const fin of ['pointerup', 'pointercancel']) {
     trazo = null;
   });
 }
+$('#balde').addEventListener('click', () => {
+  balde = !balde;
+  $('#balde').setAttribute('aria-pressed', String(balde));
+  $('#v-dibujar').classList.toggle('con-balde', balde);
+});
+for (const caja of ['#grosores']) {
+  // Elegir un grosor vuelve al lápiz.
+  $(caja).addEventListener('click', () => { if (balde) $('#balde').click(); });
+}
 $('#deshacer').addEventListener('click', () => {
   enviarPendiente();
   trazo = null;
@@ -132,6 +149,25 @@ $('#borrar').addEventListener('click', () => {
   mio.poner({ lamina: mio.lamina, trazos: [] });
   cola = cola.then(() => mandar('borrar'));
 });
+
+// -- Palabras de la familia --------------------------------------------------
+
+$('#propias').addEventListener('submit', async (ev) => {
+  ev.preventDefault();
+  const texto = $('#propia').value.trim();
+  if (!texto) return;
+  if (await mandar('palabra', { texto })) $('#propia').value = '';
+  $('#propia').focus();
+});
+
+function pintarPropias() {
+  const mias = e.misPalabras ?? [];
+  $('#mis-palabras').replaceChildren(...mias.map((p) => el('li', {}, p,
+    el('button', { type: 'button', 'aria-label': `Quitar ${p}`, onclick: () => mandar('quitar-palabra', { texto: p }) }, '×'))));
+  const lleno = mias.length >= e.topePropias;
+  $('#propia').disabled = lleno;
+  $('#propia').placeholder = lleno ? `Ya agregaste ${e.topePropias}` : 'Por ejemplo: la finca del tío';
+}
 
 // -- Adivinar ----------------------------------------------------------------
 
@@ -179,7 +215,10 @@ function pintar(antes) {
     if (ver === 'elegir' && antes) sonido.turno();
   }
 
-  if (ver === 'sala') $('#sala-gente').textContent = `${plural(e.posiciones.length, 'persona', 'personas')} en la sala.`;
+  if (ver === 'sala') {
+    $('#sala-gente').textContent = `${plural(e.posiciones.length, 'persona', 'personas')} en la sala.`;
+    pintarPropias();
+  }
   if (ver === 'elegir') {
     $('#opciones').replaceChildren(...e.opciones.map((p, i) => el('button', { type: 'button', clase: 'boton principal', onclick: () => mandar('elegir', { cual: i }) }, p)));
   }

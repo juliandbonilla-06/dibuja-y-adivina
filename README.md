@@ -11,6 +11,9 @@ Un juego de dibujar y adivinar para reuniones familiares. Un computador o televi
 - Con el tiempo se destapan algunas letras como pista: sin límite, una cada 30 segundos, hasta la mitad de la palabra.
 - Si alguien escribe una palabra casi bien, solo esa persona ve el aviso "¡casi!", para no regalarle la respuesta a los demás.
 - Hay palabras navideñas, palabras de todo tipo o una mezcla de las dos.
+- **Palabras de la familia:** mientras esperan en la sala, cada quien escribe desde su teléfono hasta 10 palabras propias, como apodos, lugares o chistes de la casa. Nadie más las ve, ni siquiera la pantalla grande, que solo muestra cuántas hay. Si quedan sin usar, una de las tres opciones de cada turno es de la familia, y se prefieren las que no escribió quien dibuja.
+- **Balde de pintura:** rellena una zona cerrada con el color elegido. Se deshace como cualquier trazo.
+- **Galería:** al final, la pantalla grande muestra todos los dibujos de la partida, uno cada 7 segundos, con su palabra, su autor y cuántas personas lo adivinaron.
 
 Usa la misma base que [stop-en-vivo](https://github.com/Juanm0331123/stop-en-vivo) y [bingo-nochebuena](https://github.com/Juanm0331123/bingo-nochebuena): Node.js sin dependencias, código QR para entrar, actualizaciones en vivo y clave del host.
 

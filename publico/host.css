@@ -93,6 +93,19 @@ main { min-height: 0; }
 .pie p { color: var(--tenue); }
 .juego .pie { grid-column: 1 / -1; margin: 0 -1.6rem; padding: .8rem 1.6rem 1rem; background: var(--hondo); }
 
+.familia { display: flex; align-items: baseline; gap: .8rem; color: var(--tenue); font-size: .95rem; }
+.familia .copiar { color: var(--marfil); }
+
+/* Galería */
+.galeria .marco { padding: 1.7rem; }
+.galeria { display: grid; grid-template-rows: auto minmax(0, 1fr) auto auto; gap: .9rem; padding: 1.4rem 1.6rem 0; }
+.galeria h2 { font-size: 2rem; font-weight: 900; text-align: center; }
+#cuadro { width: min(100cqw, 100cqh * 4 / 3); aspect-ratio: 4 / 3; border-radius: .4rem; background: #fff; box-shadow: 0 0 0 .7rem var(--laton), 0 0 0 .95rem var(--laton-hondo), 0 0 0 1.5rem #5b3a12, 0 1.8rem 3rem rgb(0 14 9 / .6); animation: cuelga .6s var(--sale); }
+@keyframes cuelga { from { opacity: 0; transform: translateY(-1.5rem) rotate(-1.5deg); } }
+.placa { justify-self: center; padding: .5rem 1.6rem; border-radius: .4rem; background: linear-gradient(#f3cd80, var(--laton) 55%, #d6a144); color: var(--tinta); font: 800 1.35rem/1.2 var(--numeros); text-align: center; box-shadow: inset 0 1px 0 #fff0bf, inset 0 -3px 0 var(--laton-hondo); }
+.placa small { display: block; font: 650 .95rem var(--texto); }
+.galeria .pie { margin: 0 -1.6rem; padding: .8rem 1.6rem 1rem; background: var(--hondo); }
+
 /* Final */
 .final { display: grid; grid-template-rows: auto minmax(0, 1fr) auto auto; gap: 1rem; padding: 2.4rem 1.6rem 1.2rem; overflow: hidden; }
 .final > :not(#podio) { position: relative; z-index: 1; }

@@ -29,7 +29,7 @@ export class Lienzo {
   }
 
   // Un pedazo nuevo de un trazo: se pinta solo lo que llegó.
-  sumar({ lamina, id, color, grosor, puntos }) {
+  sumar({ lamina, id, color, grosor, puntos, relleno }) {
     if (lamina !== this.lamina) return;
     let trazo = this.trazos.at(-1);
     let desde = 0;
@@ -37,7 +37,7 @@ export class Lienzo {
       desde = trazo.puntos.length - 2;
       trazo.puntos.push(...puntos);
     } else {
-      trazo = { id, color, grosor, puntos: [...puntos] };
+      trazo = { id, color, grosor, relleno, puntos: [...puntos] };
       this.trazos.push(trazo);
     }
     this.pintar(trazo, desde);
@@ -50,8 +50,9 @@ export class Lienzo {
     for (const t of this.trazos) this.pintar(t, 0);
   }
 
-  pintar({ color, grosor, puntos }, desde) {
+  pintar({ color, grosor, puntos, relleno }, desde) {
     if (!this.factor) return;
+    if (relleno) return this.rellenar(puntos[0] * this.factor, puntos[1] * this.factor, color);
     const c = this.c, f = this.factor;
     c.strokeStyle = color;
     c.fillStyle = color;
@@ -68,6 +69,51 @@ export class Lienzo {
     c.moveTo(puntos[desde] * f, puntos[desde + 1] * f);
     for (let i = desde + 2; i < puntos.length; i += 2) c.lineTo(puntos[i] * f, puntos[i + 1] * f);
     c.stroke();
+  }
+
+  // Balde de pintura: rellena la zona del color tocado, con algo de tolerancia para los bordes suavizados.
+  rellenar(x0, y0, color) {
+    const { width: an, height: al } = this.canvas;
+    const x = Math.min(an - 1, Math.max(0, Math.floor(x0)));
+    const y = Math.min(al - 1, Math.max(0, Math.floor(y0)));
+    const imagen = this.c.getImageData(0, 0, an, al);
+    const px = new Uint32Array(imagen.data.buffer);
+    const [r, g, b] = [1, 3, 5].map((i) => parseInt(color.slice(i, i + 2), 16));
+    const nuevo = ((255 << 24) | (b << 16) | (g << 8) | r) >>> 0;
+    const base = px[y * an + x];
+    if (base === nuevo) return;
+    const br = base & 255, bg = (base >> 8) & 255, bb = (base >> 16) & 255;
+    const parecido = (v) => Math.abs((v & 255) - br) + Math.abs(((v >> 8) & 255) - bg) + Math.abs(((v >> 16) & 255) - bb) < 120;
+    const visto = new Uint8Array(an * al);
+    const pila = [x, y];
+    while (pila.length) {
+      const fy = pila.pop();
+      let fx = pila.pop();
+      let i = fy * an + fx;
+      while (fx > 0 && !visto[i - 1] && parecido(px[i - 1])) { fx -= 1; i -= 1; }
+      let arriba = false, abajo = false;
+      for (; fx < an && !visto[i] && parecido(px[i]); fx += 1, i += 1) {
+        visto[i] = 1;
+        px[i] = nuevo;
+        if (fy > 0) {
+          const sube = !visto[i - an] && parecido(px[i - an]);
+          if (sube && !arriba) pila.push(fx, fy - 1);
+          arriba = sube;
+        }
+        if (fy < al - 1) {
+          const baja = !visto[i + an] && parecido(px[i + an]);
+          if (baja && !abajo) pila.push(fx, fy + 1);
+          abajo = baja;
+        }
+      }
+    }
+    // Un píxel de más alrededor tapa el halo claro que deja el borde suavizado.
+    for (let fy = 1; fy < al - 1; fy++) {
+      for (let fx = 1, i = fy * an + 1; fx < an - 1; fx++, i++) {
+        if (!visto[i] && (visto[i - 1] === 1 || visto[i + 1] === 1 || visto[i - an] === 1 || visto[i + an] === 1)) { px[i] = nuevo; visto[i] = 2; }
+      }
+    }
+    this.c.putImageData(imagen, 0, 0);
   }
 
   // De la posición del dedo en pantalla a puntos de la hoja.
