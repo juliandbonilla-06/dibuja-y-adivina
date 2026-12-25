@@ -79,7 +79,31 @@ let grosor = null;
 let trazo = null;
 let serie = 0;
 let pendiente = [];
-let cola = Promise.resolve();
+// Un solo envío a la vez. Mientras uno viaja, lo nuevo espera en la fila y los pedazos
+// del mismo trazo se juntan en uno: así la pantalla grande no se queda atrás con internet lento.
+const fila = [];
+let enVuelo = false;
+const TOPE_TANDA = 1800;
+function encolar(accion, datos = {}) {
+  const ultimo = fila.at(-1);
+  if (accion === 'trazo' && ultimo?.accion === 'trazo' && ultimo.datos.id === datos.id && ultimo.datos.puntos.length + datos.puntos.length <= TOPE_TANDA) {
+    ultimo.datos.puntos.push(...datos.puntos);
+  } else {
+    fila.push({ accion, datos });
+  }
+  bombear();
+}
+async function bombear() {
+  if (enVuelo || fila.length === 0) return;
+  enVuelo = true;
+  const { accion, datos } = fila.shift();
+  try {
+    await mandar(accion, datos);
+  } finally {
+    enVuelo = false;
+    bombear();
+  }
+}
 
 function prepararHerramientas() {
   if ($('#colores').childElementCount) return;
@@ -100,7 +124,7 @@ function enviarPendiente() {
   if (!trazo || pendiente.length === 0 || e?.estado !== 'dibujar') return;
   const tanda = { id: trazo.id, color: trazo.color, grosor: trazo.grosor, puntos: pendiente };
   pendiente = [];
-  cola = cola.then(() => mandar('trazo', tanda));
+  encolar('trazo', tanda);
 }
 setInterval(enviarPendiente, 70);
 
@@ -114,7 +138,7 @@ hoja.addEventListener('pointerdown', (ev) => {
     trazo = null;
     const relleno = { id: `r${Date.now().toString(36)}${(serie += 1)}`, color, x, y };
     mio.sumar({ lamina: mio.lamina, id: relleno.id, color, grosor: 0, relleno: true, puntos: [x, y] });
-    cola = cola.then(() => mandar('rellenar', relleno));
+    encolar('rellenar', relleno);
     return;
   }
   hoja.setPointerCapture(ev.pointerId);
@@ -152,14 +176,14 @@ $('#deshacer').addEventListener('click', () => {
   trazo = null;
   mio.trazos.pop();
   mio.pintarTodo();
-  cola = cola.then(() => mandar('deshacer'));
+  encolar('deshacer');
 });
 $('#borrar').addEventListener('click', () => {
   if (!mio.trazos.length) return;
   trazo = null;
   pendiente = [];
   mio.poner({ lamina: mio.lamina, trazos: [] });
-  cola = cola.then(() => mandar('borrar'));
+  encolar('borrar');
 });
 
 // -- Palabras de la familia --------------------------------------------------
@@ -296,7 +320,7 @@ function conectar() {
     lamina = JSON.parse(ev.data);
     mirar.poner(lamina);
     // Quien dibuja ya tiene su propia copia; solo la toma al cambiar de hoja o al volver a conectarse.
-    if (lamina.lamina !== mio.lamina || (!trazo && pendiente.length === 0 && !e?.dibujo)) mio.poner(lamina);
+    if (lamina.lamina !== mio.lamina || (!trazo && pendiente.length === 0 && fila.length === 0 && !enVuelo && !e?.dibujo)) mio.poner(lamina);
   });
   canal.addEventListener('trazo', (ev) => {
     const datos = JSON.parse(ev.data);
