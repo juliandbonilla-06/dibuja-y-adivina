@@ -4,9 +4,11 @@ Un juego de dibujar y adivinar para reuniones familiares. Un computador o televi
 
 - En cada turno, una persona elige una de tres palabras y la dibuja con el dedo en su teléfono.
 - El dibujo aparece en vivo en la pantalla grande y en los teléfonos de los demás.
-- Los demás escriben qué creen que es. Quien adivina más rápido gana más puntos, y el primero recibe 20 puntos extra.
+- Los demás escriben qué creen que es. El turno sigue hasta que todos adivinen, o hasta que el host lo salte.
+- Vale más adivinar primero: 100 puntos el primero, 80 el segundo, 65 el tercero, 55 el cuarto, 50 el quinto y 40 los demás.
+- Si prefieren jugar contra el reloj, en la sala se puede poner un límite de 60, 90 o 120 segundos por turno.
 - Quien dibuja gana 25 puntos por cada persona que adivina.
-- Con el tiempo se destapan algunas letras como pista.
+- Con el tiempo se destapan algunas letras como pista: sin límite, una cada 30 segundos, hasta la mitad de la palabra.
 - Si alguien escribe una palabra casi bien, solo esa persona ve el aviso "¡casi!", para no regalarle la respuesta a los demás.
 - Hay palabras navideñas, palabras de todo tipo o una mezcla de las dos.
 

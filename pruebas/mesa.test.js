@@ -106,7 +106,7 @@ test('adivinar da puntos por rapidez, avisa los casi y termina cuando todos acie
   }
   const primero = mesa.adivinar(otros[0], palabra.toUpperCase());
   assert.equal(primero.acierto, true);
-  assert.ok(primero.puntos >= 110 && primero.puntos <= 120, `puntos ${primero.puntos}`);
+  assert.equal(primero.puntos, 100);
   assert.equal(dibuja.puntos, 25);
   assert.throws(() => mesa.adivinar(otros[0], palabra), /Ya adivinaste/);
   assert.equal(mesa.vistaJugador(otros[0]).palabra, palabra);
@@ -165,5 +165,20 @@ test('las pistas destapan letras con el tiempo', async () => {
   assert.equal(destapadas, 3);
   await new Promise((listo) => setTimeout(listo, 80));
   assert.equal(mesa.estado, 'revelar');
+  mesa.parar();
+});
+
+test('sin límite, el turno sigue hasta que adivinen todos y premia el orden', () => {
+  const { mesa, dibuja, otros } = empezada(4);
+  assert.equal(mesa.tiempo, 0);
+  mesa.elegir(dibuja, 0);
+  assert.equal(mesa.vistaHost().quedan, null);
+  assert.equal(mesa.relojes.length, Math.floor([...mesa.palabra].filter((c) => c !== ' ').length / 2), 'solo quedan los relojes de las pistas');
+  assert.equal(mesa.adivinar(otros[0], mesa.palabra).puntos, 100);
+  assert.equal(mesa.adivinar(otros[1], mesa.palabra).puntos, 80);
+  assert.equal(mesa.estado, 'dibujar');
+  assert.equal(mesa.adivinar(otros[2], mesa.palabra).puntos, 65);
+  assert.equal(mesa.estado, 'revelar');
+  assert.equal(dibuja.puntos, 75);
   mesa.parar();
 });

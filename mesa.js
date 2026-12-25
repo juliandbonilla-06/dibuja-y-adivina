@@ -2,7 +2,14 @@ import { randomBytes, randomInt } from 'node:crypto';
 import { MAZOS, comparable, distancia } from './palabras.js';
 
 export const VUELTAS = [1, 2, 3];
-export const TIEMPOS = [60, 80, 100, 120];
+// 0 es sin límite: el turno sigue hasta que adivinen todos o el host lo salte.
+export const TIEMPOS = [0, 60, 90, 120];
+// Puntos según el orden en que se adivina: vale más llegar primero.
+export const PREMIOS = [100, 80, 65, 55, 50];
+const PREMIO_MINIMO = 40;
+export const PUNTOS_DIBUJO = 25;
+// Sin límite, se destapa una letra cada tanto, nunca más de la mitad de la palabra.
+export const PISTA_CADA = 30_000;
 // Lo que dura cada momento, en milisegundos.
 export const PAUSAS = { elegir: 15_000, revelar: 7_000 };
 export const OPCIONES = 3;
@@ -36,7 +43,7 @@ export class Mesa {
   vaciar() {
     this.parar();
     Object.assign(this, {
-      estado: 'sala', vueltas: 2, tiempo: 80, mazo: 'mezcla', orden: [], turno: -1, lamina: 0,
+      estado: 'sala', vueltas: 2, tiempo: 0, mazo: 'mezcla', orden: [], turno: -1, lamina: 0,
       dibujante: null, opciones: [], palabra: null, pistas: [], hasta: null, duracion: 0, empezo: 0,
       aciertos: new Map(), mensajes: [], trazos: [], usadas: new Set(), jugadores: new Map(),
     });
@@ -137,14 +144,15 @@ export class Mesa {
     this.estado = 'dibujar';
     this.duracion = this.tiempo * 1000;
     this.empezo = Date.now();
-    this.hasta = this.empezo + this.duracion;
-    // Las pistas destapan letras a medida que corre el reloj, nunca más de la mitad.
+    this.hasta = this.duracion ? this.empezo + this.duracion : null;
+    // Las pistas destapan letras con el tiempo, nunca más de la mitad.
     const letras = barajar([...this.palabra].map((c, i) => (c === ' ' ? null : i)).filter((i) => i !== null));
-    const cuantas = Math.min(3, Math.floor(letras.length / 2));
+    const cuantas = this.duracion ? Math.min(3, Math.floor(letras.length / 2)) : Math.floor(letras.length / 2);
     for (let n = 0; n < cuantas; n++) {
-      this.despues(this.duracion * (n + 1) / (cuantas + 1.5), () => { this.pistas.push(letras[n]); this.cambio(); });
+      const cuando = this.duracion ? this.duracion * (n + 1) / (cuantas + 1.5) : PISTA_CADA * (n + 1);
+      this.despues(cuando, () => { this.pistas.push(letras[n]); this.cambio(); });
     }
-    this.despues(this.duracion, () => this.revelar());
+    if (this.duracion) this.despues(this.duracion, () => this.revelar());
     this.cambio();
   }
 
@@ -194,13 +202,12 @@ export class Mesa {
     const intento = comparable(texto);
     const meta = comparable(this.palabra);
     if (intento === meta) {
-      const falta = Math.max(0, this.hasta - Date.now());
-      const puntos = 50 + Math.round(50 * falta / this.duracion) + (this.aciertos.size === 0 ? 20 : 0);
+      const puntos = PREMIOS[this.aciertos.size] ?? PREMIO_MINIMO;
       jugador.puntos += puntos;
       this.aciertos.set(jugador.id, puntos);
       const dibuja = this.jugadores.get(this.dibujante);
-      if (dibuja) dibuja.puntos += 25;
-      this.anotar({ tipo: 'acierto', nombre: jugador.nombre });
+      if (dibuja) dibuja.puntos += PUNTOS_DIBUJO;
+      this.anotar({ tipo: 'acierto', nombre: jugador.nombre, puesto: this.aciertos.size, puntos });
       if (!this.revisarFin()) this.cambio();
       return { acierto: true, puntos };
     }

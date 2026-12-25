@@ -198,7 +198,7 @@ function pintar(antes) {
       $('#respuesta').textContent = `¡Adivinaste! +${e.acerte} puntos`;
     }
     $('#mensajes').replaceChildren(...e.mensajes.slice(-5).reverse().map((m) => (m.tipo === 'acierto'
-      ? el('li', { clase: 'acierto' }, `🎉 ${m.nombre} adivinó`)
+      ? el('li', { clase: 'acierto' }, `${['🥇', '🥈', '🥉'][m.puesto - 1] ?? '🎉'} ${m.nombre} adivinó`)
       : el('li', {}, el('b', {}, `${m.nombre}: `), m.texto))));
   }
   if (ver === 'revelar') {

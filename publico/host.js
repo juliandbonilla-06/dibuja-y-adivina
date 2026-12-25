@@ -85,7 +85,7 @@ document.addEventListener('keydown', (ev) => {
 function prepararOpciones() {
   const configurar = (cual) => (valor) => mandar('configurar', { [cual]: valor });
   opciones($('#vueltas'), catalogo.vueltas.map((n) => [n, String(n)]), configurar('vueltas'));
-  opciones($('#tiempo'), catalogo.tiempos.map((s) => [s, `${s} s`]), configurar('tiempo'));
+  opciones($('#tiempo'), catalogo.tiempos.map((s) => [s, s ? `${s} s` : 'Hasta que adivinen']), configurar('tiempo'));
   opciones($('#mazo'), Object.entries(catalogo.mazos), configurar('mazo'));
 }
 
@@ -189,7 +189,7 @@ function pintarJuego(antes) {
   $('#saltar').textContent = e.estado === 'revelar' ? 'Pasar al siguiente turno' : 'Saltar este turno';
 
   $('#mensajes').replaceChildren(...e.mensajes.slice(-14).map((m) => (m.tipo === 'acierto'
-    ? el('li', { clase: 'acierto' }, `🎉 ${m.nombre} adivinó`)
+    ? el('li', { clase: 'acierto' }, `${['🥇', '🥈', '🥉'][m.puesto - 1] ?? '🎉'} ${m.nombre} adivinó `, el('b', {}, `+${m.puntos}`))
     : el('li', {}, el('b', {}, `${m.nombre}: `), m.texto))));
   $('#tabla').replaceChildren(...e.posiciones.map((p) => el('li', { clase: [p.acerto != null && 'acerto', p.dibuja && 'dibuja', !p.conectado && 'ausente'].filter(Boolean).join(' ') },
     el('span', {}, p.dibuja ? '✏️' : p.acerto != null ? '✅' : `${p.puesto}.`), el('span', {}, p.nombre), el('b', {}, miles(p.puntos)))));
