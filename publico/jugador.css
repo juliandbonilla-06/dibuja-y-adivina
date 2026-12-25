@@ -17,6 +17,8 @@ input:focus-visible { outline-offset: 2px; }
 .cabeza strong { font: 800 1.25rem var(--numeros); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #mis-puntos { color: #ffd98a; font-weight: 750; font-variant-numeric: lining-nums; white-space: nowrap; }
 #reloj { --d: 3.2rem; margin-left: auto; }
+.sonido { display: grid; place-items: center; flex: none; width: 2.6rem; height: 2.6rem; border-radius: 50%; background: var(--alto); font-size: 1.2rem; }
+.sonido[aria-pressed='false'] { opacity: .55; }
 #reloj:empty, #reloj.libre { visibility: hidden; }
 .mesa > section { display: none; }
 .mesa[data-ver='sala'] #v-sala, .mesa[data-ver='elegir'] #v-elegir, .mesa[data-ver='espera'] #v-espera, .mesa[data-ver='dibujar'] #v-dibujar,

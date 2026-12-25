@@ -13,6 +13,7 @@ Un juego de dibujar y adivinar para reuniones familiares. Un computador o televi
 - Hay palabras navideñas, palabras de todo tipo o una mezcla de las dos.
 - **Palabras de la familia:** mientras esperan en la sala, cada quien escribe desde su teléfono hasta 10 palabras propias, como apodos, lugares o chistes de la casa. Nadie más las ve, ni siquiera la pantalla grande, que solo muestra cuántas hay. Si quedan sin usar, una de las tres opciones de cada turno es de la familia, y se prefieren las que no escribió quien dibuja.
 - **Balde de pintura:** rellena una zona cerrada con el color elegido. Se deshace como cualquier trazo.
+- **Sonido:** efectos para cada momento (alguien entra, empieza un turno, alguien adivina, se destapa una pista, se revela la palabra) y una música de fondo suave en la pantalla grande. "Efectos" y "Música" se apagan aparte. En los teléfonos hay un botón 🔊 y el teléfono vibra cuando te toca dibujar o adivinas.
 - **Galería:** al final, la pantalla grande muestra todos los dibujos de la partida, uno cada 7 segundos, con su palabra, su autor y cuántas personas lo adivinaron.
 
 Usa la misma base que [stop-en-vivo](https://github.com/Juanm0331123/stop-en-vivo) y [bingo-nochebuena](https://github.com/Juanm0331123/bingo-nochebuena): Node.js sin dependencias, código QR para entrar, actualizaciones en vivo y clave del host.

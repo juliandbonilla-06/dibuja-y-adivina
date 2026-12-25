@@ -1,8 +1,8 @@
-import { $, Aro, celebrar, el, miles, pedir, plural, podio } from '/comun.js';
+import { $, $$, Aro, celebrar, el, miles, pedir, plural, podio } from '/comun.js';
 import { Lienzo } from '/lienzo.js';
 import { Sonido } from '/sonido.js';
 
-const sonido = new Sonido(localStorage.getItem('dibujo-sonido') !== 'no');
+const sonido = new Sonido({ efectos: true, musica: true, ...JSON.parse(localStorage.getItem('dibujo-sonido') ?? '{}') });
 const hoja = new Lienzo($('#hoja'));
 const cuadro = new Lienzo($('#cuadro'));
 let catalogo = null;
@@ -29,13 +29,16 @@ const mandar = async (accion, datos) => {
 
 // -- Ajustes de arriba -------------------------------------------------------
 
-$('#sonido').setAttribute('aria-pressed', sonido.activo);
-$('#sonido').addEventListener('click', () => {
-  sonido.activo = !sonido.activo;
-  localStorage.setItem('dibujo-sonido', sonido.activo ? 'si' : 'no');
-  $('#sonido').setAttribute('aria-pressed', sonido.activo);
-  sonido.activar();
-});
+for (const boton of $$('[data-ajuste]')) {
+  const cual = boton.dataset.ajuste;
+  boton.setAttribute('aria-pressed', sonido.activos[cual]);
+  boton.addEventListener('click', () => {
+    sonido.activar();
+    sonido.ajustar(cual, !sonido.activos[cual]);
+    boton.setAttribute('aria-pressed', sonido.activos[cual]);
+    localStorage.setItem('dibujo-sonido', JSON.stringify(sonido.activos));
+  });
+}
 for (const evento of ['pointerdown', 'keydown']) addEventListener(evento, () => sonido.activar(), { capture: true });
 $('#pantalla').addEventListener('click', () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => {}));
 
@@ -246,10 +249,7 @@ function pintarJuego(antes) {
     reloj.poner(e.quedan, e.duracion);
     // Sin límite de tiempo no hay reloj que mostrar mientras dibujan.
     $('#reloj').style.visibility = e.quedan == null ? 'hidden' : '';
-    if (e.estado === 'elegir') sonido.turno();
-    if (e.estado === 'revelar' && antes) sonido.fin();
   }
-  if (antes && e.estado === 'dibujar' && e.mensajes.filter((m) => m.tipo === 'acierto').length > antes.mensajes.filter((m) => m.tipo === 'acierto').length) sonido.acierto();
   $('#saltar').textContent = e.estado === 'revelar' ? 'Pasar al siguiente turno' : 'Saltar este turno';
 
   $('#mensajes').replaceChildren(...e.mensajes.slice(-14).map((m) => (m.tipo === 'acierto'
@@ -266,12 +266,31 @@ function pintarFinal(antes) {
   $('#ver-galeria').textContent = `Ver la galería (${plural(e.dibujos, 'dibujo', 'dibujos')})`;
   $('#resto').replaceChildren(...e.posiciones.filter((p) => p.puesto > 3).map((p) => el('li', {}, `${p.puesto}. ${p.nombre} `, el('b', {}, miles(p.puntos)))));
   if (antes && antes.estado !== 'final') {
-    sonido.fanfarria();
     celebrar({ cohetes: 4 });
   }
 }
 
+// Cada novedad tiene su sonido; la música suena de fondo durante toda la partida.
+const letras = (pista) => [...(pista ?? '')].filter((c) => c !== '_' && c !== ' ').length;
+function novedades(antes) {
+  sonido.musica(true);
+  if (!antes) return;
+  const mismoTurno = antes.lamina === e.lamina;
+  if (e.estado === 'sala' && e.posiciones.length > antes.posiciones.length) sonido.llega();
+  if (e.estado === 'elegir' && antes.estado !== 'elegir') sonido.turno();
+  if (e.estado === 'dibujar' && mismoTurno) {
+    for (const m of e.mensajes.slice(antes.estado === 'dibujar' ? antes.mensajes.length : 0)) {
+      if (m.tipo === 'acierto') sonido.acierto(m.puesto);
+      else sonido.intento();
+    }
+    if (antes.estado === 'dibujar' && letras(e.pista) > letras(antes.pista)) sonido.pista();
+  }
+  if (e.estado === 'revelar' && antes.estado !== 'revelar') sonido.revelar(e.posiciones.some((p) => p.acerto != null));
+  if (e.estado === 'final' && antes.estado !== 'final') sonido.fanfarria();
+}
+
 function pintar(antes) {
+  novedades(antes);
   const pantalla = e.estado === 'sala' ? 'sala' : e.estado === 'final' ? 'final' : 'juego';
   if (pantalla !== 'final' && galeria.abierta) cerrarGaleria();
   for (const id of ['sala', 'juego', 'final']) $(`#${id}`).hidden = id !== pantalla || (id === 'final' && galeria.abierta);

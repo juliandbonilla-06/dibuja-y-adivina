@@ -3,7 +3,19 @@ import { Lienzo } from '/lienzo.js';
 import { Sonido } from '/sonido.js';
 
 const memoria = { get clave() { return localStorage.getItem('dibujo-clave'); }, set clave(v) { if (v) localStorage.setItem('dibujo-clave', v); else localStorage.removeItem('dibujo-clave'); } };
-const sonido = new Sonido(true);
+const sonido = new Sonido({ efectos: localStorage.getItem('dibujo-sonido-tel') !== 'no' });
+const vibrar = (patron) => { if (sonido.activos.efectos) navigator.vibrate?.(patron); };
+function pintarBotonSonido() {
+  $('#sonido').setAttribute('aria-pressed', String(sonido.activos.efectos));
+  $('#sonido').textContent = sonido.activos.efectos ? '🔊' : '🔇';
+}
+pintarBotonSonido();
+$('#sonido').addEventListener('click', () => {
+  sonido.ajustar('efectos', !sonido.activos.efectos);
+  localStorage.setItem('dibujo-sonido-tel', sonido.activos.efectos ? 'si' : 'no');
+  pintarBotonSonido();
+  if (sonido.activos.efectos) sonido.campana(84, 0, .2, .4);
+});
 const mio = new Lienzo($('#lienzo'));
 const mirar = new Lienzo($('#mirar'));
 const reloj = new Aro($('#reloj'), { bombillos: 24 });
@@ -183,13 +195,16 @@ $('#intento').addEventListener('submit', async (ev) => {
   if (r.acierto) {
     caja.classList.add('bien');
     caja.textContent = `¡Adivinaste! +${r.puntos} puntos`;
-    sonido.acierto();
+    sonido.acierto(1);
+    vibrar([60, 40, 120]);
     celebrar({ papeles: 90 });
   } else if (r.casi) {
     caja.classList.add('casi');
     caja.textContent = `«${texto}»: ¡casi! Revisa cómo se escribe.`;
+    sonido.casi();
   } else {
     caja.textContent = `«${texto}» no es.`;
+    sonido.intento();
   }
 });
 
@@ -212,7 +227,14 @@ function pintar(antes) {
   if (!antes || antes.estado !== e.estado || antes.lamina !== e.lamina) {
     reloj.poner(['elegir', 'dibujar'].includes(e.estado) ? e.quedan : null, e.duracion);
     $('#respuesta').textContent = '';
-    if (ver === 'elegir' && antes) sonido.turno();
+    if (ver === 'elegir' && antes) { sonido.turno(); vibrar([150, 80, 150]); }
+    if (antes && e.estado === 'revelar') sonido.revelar(e.posiciones.some((p) => p.acerto != null));
+    if (antes && e.estado === 'final') sonido.fanfarria();
+  }
+  // Cuando otra persona adivina, suena una campanita (la propia ya sonó al enviar).
+  if (antes && e.estado === 'dibujar' && antes.lamina === e.lamina) {
+    const nuevos = e.mensajes.slice(antes.mensajes.length).filter((m) => m.tipo === 'acierto' && m.nombre !== e.yo.nombre);
+    if (nuevos.length) sonido.otroAcerto();
   }
 
   if (ver === 'sala') {
