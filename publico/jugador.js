@@ -2,7 +2,13 @@ import { $, Aro, celebrar, el, miles, pedir, plural } from '/comun.js';
 import { Lienzo } from '/lienzo.js';
 import { Sonido } from '/sonido.js';
 
-const memoria = { get clave() { return localStorage.getItem('dibujo-clave'); }, set clave(v) { if (v) localStorage.setItem('dibujo-clave', v); else localStorage.removeItem('dibujo-clave'); } };
+const guardado = (llave) => ({ get: () => localStorage.getItem(llave), set: (v) => (v ? localStorage.setItem(llave, v) : localStorage.removeItem(llave)) });
+const claveGuardada = guardado('dibujo-clave');
+const nombreGuardado = guardado('dibujo-nombre');
+const memoria = {
+  get clave() { return claveGuardada.get(); }, set clave(v) { claveGuardada.set(v); },
+  get nombre() { return nombreGuardado.get(); }, set nombre(v) { nombreGuardado.set(v); },
+};
 const sonido = new Sonido({ efectos: localStorage.getItem('dibujo-sonido-tel') !== 'no' });
 const vibrar = (patron) => { if (sonido.activos.efectos) navigator.vibrate?.(patron); };
 function pintarBotonSonido() {
@@ -62,6 +68,7 @@ $('#formulario').addEventListener('submit', async (ev) => {
   try {
     const { clave } = await pedir('/api/entrar', { nombre: $('#nombre').value });
     memoria.clave = clave;
+    memoria.nombre = $('#nombre').value.trim();
     conectar();
   } catch (error) {
     $('#error').textContent = error.message;
@@ -303,6 +310,27 @@ function pintar(antes) {
   }
 }
 
+// -- Caídas -------------------------------------------------------------------
+// Si el servidor se reinició, la persona vuelve a entrar sola con su nombre.
+let ultimoReingreso = 0;
+async function alQuedarFuera(motivo) {
+  canal?.close();
+  if (motivo === 'sacado') return mostrarEntrada('El host te sacó de la sala. Si fue un error, entra de nuevo.');
+  if (motivo === 'otro-aparato') return mostrarEntrada('Entraste con tu nombre desde otro aparato. Para jugar aquí, entra de nuevo.');
+  if (memoria.nombre && Date.now() - ultimoReingreso > 8000) {
+    ultimoReingreso = Date.now();
+    try {
+      const { clave } = await pedir('/api/entrar', { nombre: memoria.nombre });
+      memoria.clave = clave;
+      conectar();
+      avisar('El juego se reinició y volviste a entrar.');
+      return;
+    } catch { /* cae a la entrada */ }
+  }
+  $('#nombre').value = memoria.nombre ?? '';
+  mostrarEntrada('El juego se reinició. Entra de nuevo.');
+}
+
 // -- Canal en vivo -----------------------------------------------------------
 
 function conectar() {
@@ -327,10 +355,10 @@ function conectar() {
     lamina.trazos = mirar.trazos;
     mirar.sumar(datos);
   });
-  canal.addEventListener('fuera', () => mostrarEntrada('El host reinició el juego o te sacó de la sala. Entra de nuevo.'));
+  canal.addEventListener('fuera', (ev) => alQuedarFuera(JSON.parse(ev.data || '{}').motivo));
   canal.addEventListener('error', () => {
     if (e) $('#corte').hidden = false;
-    if (canal?.readyState === EventSource.CLOSED) setTimeout(() => { if (memoria.clave && canal?.readyState === EventSource.CLOSED) conectar(); }, 2000);
+    if (canal?.readyState === EventSource.CLOSED) setTimeout(() => { if (memoria.clave && canal?.readyState === EventSource.CLOSED) conectar(); }, 3000);
   });
 }
 document.addEventListener('visibilitychange', () => {

@@ -31,6 +31,9 @@ const TIPOS = {
 
 const catalogo = { vueltas: VUELTAS, tiempos: TIEMPOS, mazos: Object.fromEntries(Object.entries(MAZOS).map(([k, m]) => [k, m.nombre])) };
 const publicoConectado = new Map();
+// Claves de quienes el host sacó o se salieron: esos no vuelven a entrar solos.
+const sacados = new Set();
+const motivo = (clave) => (sacados.has(clave) ? 'sacado' : 'desconocido');
 const hostsConectados = new Set();
 const enviar = (res, evento, datos) => res.write(`event: ${evento}\ndata: ${JSON.stringify(datos)}\n\n`);
 
@@ -54,7 +57,8 @@ const mesa = new Mesa({
       } else {
         publicoConectado.delete(res);
         if (jugador) jugador.conexiones -= 1;
-        enviar(res, 'fuera', {});
+        // Si la persona existe pero cambió la clave, entró desde otro aparato.
+        enviar(res, 'fuera', { motivo: jugador ? 'otro-aparato' : motivo(res.clave) });
         res.end();
       }
     }
@@ -78,7 +82,7 @@ const delJugador = {
   deshacer: (j) => mesa.deshacer(j),
   borrar: (j) => mesa.borrar(j),
   adivinar: (j, d) => mesa.adivinar(j, d.texto),
-  salir: (j) => mesa.quitar(j.id),
+  salir: (j) => { sacados.add(j.clave); return mesa.quitar(j.id); },
 };
 const delHost = {
   configurar: (d) => mesa.configurar(d),
@@ -87,7 +91,11 @@ const delHost = {
   terminar: () => mesa.terminar(),
   nueva: () => mesa.nuevaPartida(),
   reiniciar: () => mesa.reiniciarTodo(),
-  quitar: (d) => mesa.quitar(d.id),
+  quitar: (d) => {
+    const clave = mesa.jugadores.get(d.id)?.clave;
+    if (clave) sacados.add(clave);
+    return mesa.quitar(d.id);
+  },
   'borrar-palabras': () => mesa.borrarPropias(),
 };
 
@@ -177,6 +185,8 @@ async function accion(req, res, ruta) {
 // -- Canales en vivo -------------------------------------------------------
 
 const abrirCanal = (res) => {
+  // Un teléfono que se apaga a medio envío no debe tumbar el servidor.
+  res.on('error', () => {});
   res.writeHead(200, { 'content-type': 'text/event-stream', 'cache-control': 'no-store', 'x-accel-buffering': 'no' });
   res.write('retry: 1500\n\n');
 };
@@ -185,7 +195,7 @@ function canalJugador(req, res, clave) {
   const jugador = mesa.porClave(clave);
   abrirCanal(res);
   if (!jugador) {
-    enviar(res, 'fuera', {});
+    enviar(res, 'fuera', { motivo: motivo(clave) });
     return res.end();
   }
   res.clave = clave;
@@ -291,3 +301,7 @@ servidor.listen(PUERTO, '0.0.0.0', () => {
 });
 
 for (const senal of ['SIGINT', 'SIGTERM']) process.on(senal, () => process.exit(0));
+
+// En una fiesta es mejor anotar el error y seguir jugando que tumbar la partida de todos.
+process.on('uncaughtException', (error) => console.error('Error inesperado; el juego sigue.', error));
+process.on('unhandledRejection', (error) => console.error('Error inesperado; el juego sigue.', error));

@@ -312,6 +312,16 @@ function conectar() {
   });
   canal.addEventListener('dibujo', (ev) => hoja.poner(JSON.parse(ev.data)));
   canal.addEventListener('trazo', (ev) => hoja.sumar(JSON.parse(ev.data)));
-  canal.addEventListener('error', () => { if (e) $('#corte').hidden = false; });
+  canal.addEventListener('error', async () => {
+    if (e) $('#corte').hidden = false;
+    if (canal.readyState !== EventSource.CLOSED) return;
+    // El navegador se rinde si el servidor responde con error (por ejemplo mientras se reinstala).
+    // Se vuelve a intentar; si el servidor se reinició y pide la clave, se recarga para escribirla.
+    setTimeout(async () => {
+      const respuesta = await fetch('/host', { cache: 'no-store' }).catch(() => null);
+      if (respuesta?.status === 403) return location.reload();
+      conectar();
+    }, 3000);
+  });
 }
 conectar();

@@ -35,7 +35,7 @@ Sirve para jugar desde cualquier casa sin depender del Wi-Fi.
 3. Render te pide `DIBUJO_CLAVE_HOST`. Escribe una clave que solo conozca quien maneja el juego.
 4. Cuando el servicio diga *Live*, abre `https://tu-servicio.onrender.com/host` y escribe la clave. Los demás entran escaneando el QR.
 
-El plan gratis de Render se duerme después de 15 minutos sin visitas, y la primera visita tarda en despertarlo. Ábrelo unos minutos antes de jugar. La partida vive en la memoria del servidor, así que si el servidor se reinicia, cada persona vuelve a entrar con su nombre.
+El plan gratis de Render se duerme después de 15 minutos sin visitas, y la primera visita tarda en despertarlo. Ábrelo unos minutos antes de jugar. La partida vive en la memoria del servidor. Si el servidor se reinicia, los teléfonos vuelven a entrar solos con su nombre y la pantalla del host se reconecta, pero los puntos se pierden. **Cada vez que se sube un cambio a GitHub, Render reinstala el juego y lo reinicia**: no subas cambios con una partida en curso, o apaga *Auto-Deploy* en Settings del servicio en Render y despliega a mano con *Manual Deploy*.
 
 ## Seguridad
 

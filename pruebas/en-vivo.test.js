@@ -91,3 +91,19 @@ test('una partida entera por la red: elegir, dibujar en vivo y adivinar', async 
   canalAna.cerrar();
   canalBeto.cerrar();
 });
+
+test('el canal dice por qué alguien quedó fuera', async () => {
+  const desconocida = escuchar('clave-que-no-existe');
+  const motivo = await esperar(() => desconocida.eventos.find(([e]) => e === 'fuera')?.[1].motivo);
+  assert.equal(motivo, 'desconocido', 'tras un reinicio del servidor la clave no existe y se puede volver a entrar solo');
+
+  const caro = (await api('entrar', { nombre: 'Caro' })).cuerpo.clave;
+  const canalCaro = escuchar(caro);
+  await esperar(() => ultimoEstado(canalCaro));
+  const sesion = (await fetch(`${BASE}/entrar-host`, { method: 'POST', headers: CABECERAS, body: JSON.stringify({ clave: 'x' }) })).headers.get('set-cookie').split(';')[0];
+  const id = ultimoEstado(canalCaro).yo.id;
+  await fetch(`${BASE}/host/quitar`, { method: 'POST', headers: { ...CABECERAS, cookie: sesion }, body: JSON.stringify({ id }) });
+  assert.equal(await esperar(() => canalCaro.eventos.find(([e]) => e === 'fuera')?.[1].motivo), 'sacado');
+  desconocida.cerrar();
+  canalCaro.cerrar();
+});
